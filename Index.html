@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Suraj Strength System — Rehab Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --card: #0f0f1a;
+  --card2: #14141f;
+  --border: #1c1c2e;
+  --accent: #ff4d00;
+  --accent2: #ff8c00;
+  --blue: #0066ff;
+  --green: #00e87a;
+  --text: #f0f0fa;
+  --muted: #5a5a72;
+  --subtle: #232333;
+  --gold: #ffb700;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ─── SPLASH / NAME ENTRY ─── */
+#screen-splash {
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,77,0,0.18) 0%, transparent 70%);
+}
+
+.splash-bg-text {
+  position: absolute;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(80px, 30vw, 220px);
+  color: rgba(255,77,0,0.04);
+  letter-spacing: 0.02em;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.splash-inner {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: fadeUp 0.8s ease both;
+}
+
+.brand-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(255,77,0,0.08);
+  border: 1px solid rgba(255,77,0,0.2);
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 24px;
+}
+
+.brand-tag::before {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  animation: blink 1.8s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.splash-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 13vw, 72px);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.splash-title .highlight { color: var(--accent); }
+
+.splash-sub {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 300;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.name-input-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.name-input-wrap label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+.name-input {
+  width: 100%;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.name-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(255,77,0,0.1);
+}
+
+.name-input::placeholder { color: var(--muted); font-weight: 300; }
+
+.btn-start {
+  width: 100%;
+  padding: 18px;
+  background: var(--accent);
+  border: none;
+  border-radius: 12px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+  margin-top: 8px;
+  box-shadow: 0 8px 32px rgba(255,77,0,0.3);
+}
+
+.btn-start:hover { background: #ff6a25; transform: translateY(-1px); }
+.btn-start:active { transform: translateY(1px); }
+
+.open-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 20px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.open-note::before { content: '🔓'; font-size: 12px; }
+
+/* ─── WORKOUT SCREEN ─── */
+#screen-workout {
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* TOP BAR */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(8,8,16,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.topbar-user {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex; align-items: center; gap: 6px;
+}
+
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.topbar-right {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.btn-change-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-change-name:hover { color: var(--text); border-color: var(--muted); }
+
+/* PROGRESS BAR */
+.progress-wrap {
+  padding: 12px 20px 0;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.progress-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.progress-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* DAY TABS */
+.day-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px 0;
+}
+
+.day-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  line-height: 1.4;
+}
+
+.day-tab.active {
+  background: rgba(255,77,0,0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.day-tab .day-check {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+/* EXERCISE CARD */
+.exercise-area {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ex-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+  animation: fadeUp 0.3s ease both;
+}
+
+.ex-card.completed { border-color: rgba(0,232,122,0.3); }
+
+.ex-card-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ex-card-left { flex: 1; }
+
+.ex-index {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.ex-name-display {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.ex-cue-display {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.ex-done-badge {
+  background: rgba(0,232,122,0.1);
+  border: 1px solid rgba(0,232,122,0.3);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
+  display: none;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.ex-card.completed .ex-done-badge { display: block; }
+
+/* SETS GRID */
+.sets-area {
+  padding: 16px 20px;
+}
+
+.sets-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.sets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.set-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  gap: 2px;
+}
+
+.set-btn:hover { border-color: var(--accent); }
+
+.set-btn.done {
+  background: rgba(0,232,122,0.08);
+  border-color: var(--green);
+}
+
+.set-btn .set-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.set-btn .set-check {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.set-btn:not(.done) .set-check { color: var(--subtle); }
+.set-btn.done .set-check { color: var(--green); }
+.set-btn.done .set-num { color: var(--green); }
+
+.set-reps {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+/* ACTIVATION LIST (for block 1) */
+.act-list {
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.act-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--card2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.act-row.done {
+  border-color: rgba(0,232,122,0.3);
+  background: rgba(0,232,122,0.05);
+}
+
+.act-check-circle {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.act-row.done .act-check-circle {
+  border-color: var(--green);
+  background: rgba(0,232,122,0.15);
+}
+
+.act-row-text { flex: 1; }
+.act-row-name { font-size: 13px; font-weight: 500; }
+.act-row.done .act-row-name { color: var(--muted); text-decoration: line-through; }
+.act-row-sets {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* BLOCK HEADER INSIDE EXERCISE AREA */
+.block-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.block-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+
+.block-pill-red { color: #ff4d00; border-color: rgba(255,77,0,0.3); background: rgba(255,77,0,0.07); }
+.block-pill-blue { color: #4d9fff; border-color: rgba(77,159,255,0.3); background: rgba(77,159,255,0.07); }
+.block-pill-green { color: #00e87a; border-color: rgba(0,232,122,0.3); background: rgba(0,232,122,0.07); }
+.block-pill-gold { color: #ffb700; border-color: rgba(255,183,0,0.3); background: rgba(255,183,0,0.07); }
+
+.block-title-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.block-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* NAV BUTTONS */
+.nav-bar {
+  position: sticky;
+  bottom: 0;
+  background: rgba(8,8,16,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nav-btn:hover { border-color: var(--accent); }
+.nav-btn:active { transform: scale(0.97); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.nav-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 4px 20px rgba(255,77,0,0.25);
+  flex: 2;
+}
+
+.nav-btn.primary:hover { background: #ff6a25; }
+
+.nav-counter {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  min-width: 60px;
+}
+
+/* DONE SCREEN */
+#screen-done {
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,232,122,0.12), transparent 60%);
+}
+
+.done-inner { max-width: 380px; animation: fadeUp 0.7s ease both; }
+
+.done-emoji { font-size: 64px; margin-bottom: 20px; display: block; }
+
+.done-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  margin-bottom: 12px;
+}
+
+.done-title .done-name { color: var(--green); }
+
+.done-sub { font-size: 15px; color: var(--muted); font-weight: 300; margin-bottom: 36px; line-height: 1.6; }
+
+.done-stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.done-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+}
+
+.done-stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--green);
+  letter-spacing: 0.04em;
+}
+
+.done-stat-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+}
+
+.btn-reset {
+  width: 100%;
+  padding: 18px;
+  background: var(--accent);
+  border: none;
+  border-radius: 12px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 32px rgba(255,77,0,0.3);
+  transition: all 0.15s;
+}
+
+.btn-reset:hover { transform: translateY(-1px); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Confetti burst */
+.confetti-piece {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 999;
+  animation: confettiFall 1.4s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(80vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — SPLASH / NAME ENTRY
+═══════════════════════════════════════ -->
+<div class="screen active" id="screen-splash">
+  <div class="splash-bg-text">SSS</div>
+  <div class="splash-inner">
+    <div class="brand-tag">Open Access · Free For All</div>
+    <div class="splash-title">SURAJ<br><span class="highlight">STRENGTH</span><br>SYSTEM</div>
+    <p class="splash-sub">Neuromuscular & Pelvic-Core Rehab Program<br>Week 1–6 Protocol</p>
+
+    <div class="name-input-wrap">
+      <label for="nameInput">Your name to get started</label>
+      <input
+        class="name-input"
+        id="nameInput"
+        type="text"
+        placeholder="Enter your name..."
+        maxlength="30"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <button class="btn-start" onclick="startWorkout()">START MY PROGRAM →</button>
+    <div class="open-note">Anyone can use this — just enter your name</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 — WORKOUT
+═══════════════════════════════════════ -->
+<div class="screen" id="screen-workout">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-brand">SSS</div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <span id="userNameDisplay">—</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-change-name" onclick="changeName()">Change</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label" id="dayLabel">Day 1</span>
+      <span class="progress-count" id="progressCount">0 / 0 done</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- DAY TABS -->
+  <div class="day-tabs">
+    <div class="day-tab active" id="dtab0" onclick="switchDay(0)">
+      <span class="day-check" id="dcheck0">🔴</span>
+      Day 1
+    </div>
+    <div class="day-tab" id="dtab1" onclick="switchDay(1)">
+      <span class="day-check" id="dcheck1">🔵</span>
+      Day 2
+    </div>
+    <div class="day-tab" id="dtab2" onclick="switchDay(2)">
+      <span class="day-check" id="dcheck2">🟢</span>
+      Day 3
+    </div>
+  </div>
+
+  <!-- EXERCISE AREA (dynamically rendered) -->
+  <div class="exercise-area" id="exerciseArea"></div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="btnPrev" onclick="prevExercise()">← Back</button>
+    <div class="nav-counter" id="navCounter">1 / 1</div>
+    <button class="nav-btn primary" id="btnNext" onclick="nextExercise()">Next →</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — DONE
+═══════════════════════════════════════ -->
+<div class="screen" id="screen-done">
+  <div class="done-inner">
+    <span class="done-emoji">🏆</span>
+    <div class="done-title">GREAT<br>WORK<br><span class="done-name" id="doneNameDisplay">—</span></div>
+    <p class="done-sub">You've completed today's session.<br>Rest, recover, and come back stronger.</p>
+    <div class="done-stats">
+      <div class="done-stat">
+        <div class="done-stat-val" id="statExercises">0</div>
+        <div class="done-stat-label">Exercises</div>
+      </div>
+      <div class="done-stat">
+        <div class="done-stat-val" id="statSets">0</div>
+        <div class="done-stat-label">Sets Done</div>
+      </div>
+      <div class="done-stat">
+        <div class="done-stat-val" id="statDay">D1</div>
+        <div class="done-stat-label">Day</div>
+      </div>
+    </div>
+    <button class="btn-reset" onclick="resetApp()">START NEXT SESSION →</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA — ALL 3 DAYS
+// ═══════════════════════════════════════
+const DAYS = [
+  {
+    name: "Pelvic Floor + Anterior Core",
+    color: "red",
+    exercises: [
+      {
+        type: "activation",
+        block: "B1 · Breathing + Pelvic Activation",
+        blockColor: "red",
+        time: "10 min",
+        items: [
+          { name: "90/90 Breathing — feet on wall", sets: "2 × 6" },
+          { name: "Pelvic Elevator", sets: "2 × 8" },
+          { name: "Swiss Ball Breathing — legs on ball", sets: "2 × 6" },
+        ]
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Activation",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Swiss Ball Dead Bug",
+        cue: "Press hands into ball — feel deep core engage through entire rep",
+        sets: 3, reps: "10"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Activation",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Slider Leg Extensions",
+        cue: "Slow eccentric tempo — zero lower back arch permitted",
+        sets: 3, reps: "10"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Activation",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Wall Press Dead Bug",
+        cue: "Push hands into wall to activate deep core before each rep",
+        sets: 2, reps: "8 / side"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Pelvic + Adductor",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Ball Squeeze Bridge",
+        cue: "Hold squeeze at top — feel adductors + pelvic floor co-activate",
+        sets: 3, reps: "15 (5s hold)"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Pelvic + Adductor",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Copenhagen Hold (Bench — Knee)",
+        cue: "Control adductor — don't let pelvis drop or rotate",
+        sets: 3, reps: "10–15s hold"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Pelvic + Adductor",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Seated Band Adduction",
+        cue: "Smooth, controlled pull — pause at midline",
+        sets: 3, reps: "12"
+      },
+      {
+        type: "exercise",
+        block: "B4 · Stability",
+        blockColor: "green",
+        time: "5 min",
+        name: "BOSU Balance Hold",
+        cue: "Eyes open → eyes closed progression; maintain pelvic neutral",
+        sets: 3, reps: "30s hold"
+      },
+    ]
+  },
+  {
+    name: "Anti-Rotation + Upper Integration",
+    color: "blue",
+    exercises: [
+      {
+        type: "activation",
+        block: "B1 · Activation",
+        blockColor: "red",
+        time: "8 min",
+        items: [
+          { name: "Diaphragmatic Breathing", sets: "2 × 6" },
+          { name: "Band Pull-Aparts — retract scapulae fully", sets: "2 × 15" },
+        ]
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Integration",
+        blockColor: "blue",
+        time: "20 min",
+        name: "Pallof Press (Cable)",
+        cue: "Brace hard before pressing — resist any trunk rotation",
+        sets: 3, reps: "12"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Integration",
+        blockColor: "blue",
+        time: "20 min",
+        name: "Pallof Walkout",
+        cue: "Step out while maintaining anti-rotation — harder than it looks",
+        sets: 3, reps: "8"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Integration",
+        blockColor: "blue",
+        time: "20 min",
+        name: "Cable Hold Rotation (Isometric)",
+        cue: "Don't let the cable move you — hold and breathe through tension",
+        sets: 3, reps: "15s hold"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Core Integration",
+        blockColor: "blue",
+        time: "20 min",
+        name: "Swiss Ball Stir-the-Pot",
+        cue: "Small controlled circles — ribs down, don't hike hips",
+        sets: 3, reps: "10 circles"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Functional Core",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Offset Farmer Carry",
+        cue: "Carry heavy side first — fight lateral trunk flexion the whole way",
+        sets: 3, reps: "20–30m"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Functional Core",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Landmine Press",
+        cue: "Brace before each press — don't let pelvis anteriorly tilt",
+        sets: 3, reps: "10"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Optional Strength",
+        blockColor: "green",
+        time: "10 min",
+        name: "DB Chest Press",
+        cue: "Maintenance only — light load, full control",
+        sets: 2, reps: "12"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Optional Strength",
+        blockColor: "green",
+        time: "10 min",
+        name: "DB Row",
+        cue: "Pause at top, no momentum — maintenance load only",
+        sets: 2, reps: "12"
+      },
+    ]
+  },
+  {
+    name: "Groin + Dynamic Stability",
+    color: "green",
+    exercises: [
+      {
+        type: "activation",
+        block: "B1 · Activation",
+        blockColor: "red",
+        time: "8 min",
+        items: [
+          { name: "Diaphragmatic Breathing", sets: "2 × 6" },
+          { name: "Glute Bridge March — slow alternating tempo", sets: "2 × 12" },
+        ]
+      },
+      {
+        type: "exercise",
+        block: "B2 · Groin Rehab — Main Focus",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Copenhagen Progression",
+        cue: "Progress hold time before progressing lever length",
+        sets: 3, reps: "15–20s hold"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Groin Rehab — Main Focus",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Slider Lateral Lunges (Short Range)",
+        cue: "Keep pain-free range only — quality over depth always",
+        sets: 3, reps: "8"
+      },
+      {
+        type: "exercise",
+        block: "B2 · Groin Rehab — Main Focus",
+        blockColor: "gold",
+        time: "15 min",
+        name: "Cable Adduction (Standing)",
+        cue: "Slow return — don't let cable pull you; control the eccentric",
+        sets: 3, reps: "12"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Dynamic Core",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Bear Crawl (Slow)",
+        cue: "Hover knees 1–2 inches only — spine neutral, hips don't rotate",
+        sets: 3, reps: "20 steps"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Dynamic Core",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Plank with Reach",
+        cue: "Slow controlled reach — resist rotation in trunk at all times",
+        sets: 3, reps: "10"
+      },
+      {
+        type: "exercise",
+        block: "B3 · Dynamic Core",
+        blockColor: "blue",
+        time: "15 min",
+        name: "Cable Chop",
+        cue: "Power comes from hips — core is the rigid link, not the mover",
+        sets: 3, reps: "12"
+      },
+      {
+        type: "exercise",
+        block: "B4 · Balance + Proprioception",
+        blockColor: "green",
+        time: "10 min",
+        name: "Hip Airplane (Assisted)",
+        cue: "Light fingertip support only — progress to unassisted wk 3–4",
+        sets: 2, reps: "6"
+      },
+      {
+        type: "exercise",
+        block: "B4 · Balance + Proprioception",
+        blockColor: "green",
+        time: "10 min",
+        name: "Single-Leg Reach",
+        cue: "Slow controlled reach — glute must stay engaged throughout",
+        sets: 2, reps: "8"
+      },
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let userName = '';
+let currentDay = 0;
+let currentExIndex = 0;
+// setsDone[day][exIndex] = Set of set indices done
+let setsDone = [
+  DAYS[0].exercises.map(e => e.type === 'activation' ? new Set(e.items.map((_,i)=>i)) : new Set()),
+  DAYS[1].exercises.map(e => e.type === 'activation' ? new Set(e.items.map((_,i)=>i)) : new Set()),
+  DAYS[2].exercises.map(e => e.type === 'activation' ? new Set(e.items.map((_,i)=>i)) : new Set()),
+];
+// reset activation to empty
+setsDone = DAYS.map(d => d.exercises.map(() => new Set()));
+
+// ═══════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startWorkout() {
+  const val = document.getElementById('nameInput').value.trim();
+  userName = val || 'Athlete';
+  document.getElementById('userNameDisplay').textContent = userName;
+  document.getElementById('userAvatar').textContent = userName[0].toUpperCase();
+  showScreen('screen-workout');
+  switchDay(0);
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startWorkout();
+});
+
+function changeName() {
+  showScreen('screen-splash');
+  document.getElementById('nameInput').value = userName;
+  setTimeout(() => document.getElementById('nameInput').focus(), 100);
+}
+
+// ═══════════════════════════════════════
+// DAY SWITCHING
+// ═══════════════════════════════════════
+function switchDay(d) {
+  currentDay = d;
+  currentExIndex = 0;
+  document.querySelectorAll('.day-tab').forEach((t,i) => t.classList.toggle('active', i===d));
+  renderExercise();
+  updateDayTabs();
+}
+
+function updateDayTabs() {
+  DAYS.forEach((day, d) => {
+    const allDone = day.exercises.every((ex, i) => isExDone(d, i, ex));
+    document.getElementById('dcheck' + d).textContent = allDone ? '✅' : (d===0?'🔴':d===1?'🔵':'🟢');
+  });
+}
+
+function isExDone(d, i, ex) {
+  if (ex.type === 'activation') return setsDone[d][i].size === ex.items.length;
+  return setsDone[d][i].size === ex.sets;
+}
+
+// ═══════════════════════════════════════
+// RENDER EXERCISE CARD
+// ═══════════════════════════════════════
+function renderExercise() {
+  const day = DAYS[currentDay];
+  const ex = day.exercises[currentExIndex];
+  const done = setsDone[currentDay][currentExIndex];
+  const area = document.getElementById('exerciseArea');
+
+  // Update nav
+  const total = day.exercises.length;
+  document.getElementById('navCounter').textContent = `${currentExIndex + 1} / ${total}`;
+  document.getElementById('btnPrev').disabled = currentExIndex === 0;
+  document.getElementById('btnNext').textContent = currentExIndex === total - 1 ? 'Finish ✓' : 'Next →';
+
+  // Progress
+  const allDone = day.exercises.filter((e,i) => isExDone(currentDay, i, e)).length;
+  document.getElementById('progressCount').textContent = `${allDone} / ${total} done`;
+  document.getElementById('progressFill').style.width = `${(allDone/total)*100}%`;
+  document.getElementById('dayLabel').textContent = `Day ${currentDay+1} · ${day.name}`;
+
+  let html = '';
+
+  // Block heading
+  const colorClass = `block-pill-${ex.blockColor}`;
+  html += `<div class="block-heading">
+    <span class="block-pill ${colorClass}">${ex.block.split('·')[0].trim()}</span>
+    <span class="block-title-text">${ex.block.split('·')[1]?.trim() || ''}</span>
+    <span class="block-time">${ex.time}</span>
+  </div>`;
+
+  if (ex.type === 'activation') {
+    const allActDone = done.size === ex.items.length;
+    html += `<div class="ex-card ${allActDone ? 'completed' : ''}">
+      <div class="ex-card-header">
+        <div class="ex-card-left">
+          <div class="ex-index">Activation Block · Tap to check off</div>
+          <div class="ex-name-display">Warm-Up Sequence</div>
+          <div class="ex-cue-display">Complete all items before moving to main work</div>
+        </div>
+        <div class="ex-done-badge">✓ DONE</div>
+      </div>
+      <div class="act-list">`;
+
+    ex.items.forEach((item, i) => {
+      const checked = done.has(i);
+      html += `<div class="act-row ${checked?'done':''}" onclick="toggleAct(${i})">
+        <div class="act-check-circle">${checked ? '✓' : ''}</div>
+        <div class="act-row-text">
+          <div class="act-row-name">${item.name}</div>
+          <div class="act-row-sets">${item.sets}</div>
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  } else {
+    const exDone = done.size === ex.sets;
+    html += `<div class="ex-card ${exDone ? 'completed' : ''}">
+      <div class="ex-card-header">
+        <div class="ex-card-left">
+          <div class="ex-index">Exercise ${currentExIndex + 1} of ${day.exercises.length}</div>
+          <div class="ex-name-display">${ex.name}</div>
+          <div class="ex-cue-display">${ex.cue}</div>
+        </div>
+        <div class="ex-done-badge">✓ ALL SETS</div>
+      </div>
+      <div class="sets-area">
+        <div class="sets-label">Sets — tap when complete</div>
+        <div class="sets-row">`;
+
+    for (let s = 0; s < ex.sets; s++) {
+      const setDone = done.has(s);
+      html += `<div class="set-btn ${setDone?'done':''}" onclick="toggleSet(${s})">
+        <span class="set-num">SET ${s+1}</span>
+        <span class="set-check">${setDone ? '✓' : '○'}</span>
+      </div>`;
+    }
+
+    html += `</div>
+        <div class="set-reps">${ex.sets} sets × ${ex.reps}</div>
+      </div>
+    </div>`;
+  }
+
+  area.innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════
+function toggleSet(setIdx) {
+  const done = setsDone[currentDay][currentExIndex];
+  if (done.has(setIdx)) done.delete(setIdx);
+  else done.add(setIdx);
+  renderExercise();
+  updateDayTabs();
+}
+
+function toggleAct(itemIdx) {
+  const done = setsDone[currentDay][currentExIndex];
+  if (done.has(itemIdx)) done.delete(itemIdx);
+  else done.add(itemIdx);
+  renderExercise();
+  updateDayTabs();
+}
+
+function prevExercise() {
+  if (currentExIndex > 0) {
+    currentExIndex--;
+    renderExercise();
+  }
+}
+
+function nextExercise() {
+  const day = DAYS[currentDay];
+  if (currentExIndex < day.exercises.length - 1) {
+    currentExIndex++;
+    renderExercise();
+  } else {
+    // Finish
+    finishDay();
+  }
+}
+
+function finishDay() {
+  const day = DAYS[currentDay];
+  const totalSets = day.exercises.reduce((acc, ex, i) => {
+    return acc + setsDone[currentDay][i].size;
+  }, 0);
+  const totalEx = day.exercises.length;
+
+  document.getElementById('doneNameDisplay').textContent = userName.toUpperCase();
+  document.getElementById('statExercises').textContent = totalEx;
+  document.getElementById('statSets').textContent = totalSets;
+  document.getElementById('statDay').textContent = 'D' + (currentDay + 1);
+
+  showScreen('screen-done');
+  spawnConfetti();
+}
+
+function resetApp() {
+  // Reset sets for current day
+  setsDone[currentDay] = DAYS[currentDay].exercises.map(() => new Set());
+  currentExIndex = 0;
+  // Move to next day
+  const nextDay = (currentDay + 1) % 3;
+  showScreen('screen-workout');
+  updateDayTabs();
+  switchDay(nextDay);
+}
+
+// ═══════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════
+function spawnConfetti() {
+  const colors = ['#ff4d00','#ffb700','#00e87a','#4d9fff','#ff6a25','#ffffff'];
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-10px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDelay = Math.random() * 0.5 + 's';
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 30);
+  }
+}
+</script>
+</body>
+</html>
